@@ -8,6 +8,8 @@ from visao.tela_pagamento import TelaPagamento
 
 class ControladorPagamento(AbstractControlador):
     def __init__(self, controlador_sistema):
+        if self.inicializado:
+            return
         super().__init__(controlador_sistema)
         self.__tela = TelaPagamento()
 

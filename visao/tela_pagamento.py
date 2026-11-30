@@ -3,6 +3,15 @@ from utilidades import ErroDeRegra
 
 
 class TelaPagamento(AbstractTela):
+    CAMPOS_COMUNS = [
+        ("data", "Data do pagamento (dd/mm/aaaa)", "data"),
+        ("valor", "Valor pago (R$)", "decimal"),
+    ]
+    CAMPOS_CARTAO = [
+        ("numero", "Número do cartão", "texto"),
+        ("bandeira", "Bandeira (Visa, Mastercard...)", "texto"),
+    ]
+
     def mostra_menu(self) -> int:
         return self.le_opcao_menu(
             "PAGAMENTOS",
@@ -33,28 +42,17 @@ class TelaPagamento(AbstractTela):
         return None if indice is None else atendimento.procedimentos[indice]
 
     def le_modalidade(self) -> int:
-        """1 = dinheiro, 2 = PIX, 3 = cartão, 0 = cancelar."""
         return self.le_opcao_menu("Modalidade", ["Dinheiro", "PIX", "Cartão de crédito"],
                                   rotulo_zero="Cancelar")
 
     def le_dados_comuns(self) -> dict:
-        return {
-            "data": self.le_data("Data do pagamento (dd/mm/aaaa): "),
-            "valor": self.le_decimal("Valor pago (R$): "),
-        }
+        return self.le_formulario("Dados do pagamento", self.CAMPOS_COMUNS)
 
     def le_dados_edicao_pagamento(self) -> dict:
-        self.mostra_titulo("Novos dados do pagamento")
-        return {
-            "data": self.le_data("Data do pagamento (dd/mm/aaaa): "),
-            "valor": self.le_decimal("Valor pago (R$): "),
-        }
+        return self.le_formulario("Novos dados do pagamento", self.CAMPOS_COMUNS)
 
     def le_dados_edicao_cartao(self) -> dict:
-        return {
-            "numero": self.le_texto("Número do cartão: "),
-            "bandeira": self.le_texto("Bandeira (Visa, Mastercard...): "),
-        }
+        return self.le_formulario("Novos dados do cartão", self.CAMPOS_CARTAO)
 
     def seleciona_pagamento(self, atendimento):
         indice = self.escolhe_da_lista(
@@ -62,25 +60,24 @@ class TelaPagamento(AbstractTela):
         return None if indice is None else atendimento.pagamentos[indice]
 
     def le_cpf_pagador(self) -> str:
-        return self.le_texto("CPF do pagador: ")
+        return self.le_formulario("Pagamento via PIX", [
+            ("cpf", "CPF do pagador", "texto"),
+        ])["cpf"]
 
     def le_dados_cartao(self) -> dict:
-        return {
-            "numero": self.le_texto("Número do cartão: "),
-            "bandeira": self.le_texto("Bandeira (Visa, Mastercard...): "),
-        }
+        return self.le_formulario("Dados do cartão", self.CAMPOS_CARTAO)
 
     def mostra_pagamentos(self, atendimento):
-        self.mostra_lista(f"Pagamentos - {atendimento}", [str(p) for p in atendimento.pagamentos])
-        print(f"Total: R$ {atendimento.valor_total} | Pago: R$ {atendimento.valor_pago} "
-              f"| Restante: R$ {atendimento.valor_restante}")
+        self.mostra_lista(
+            f"Pagamentos - {atendimento}", [str(p) for p in atendimento.pagamentos],
+            rodape=[f"Total: R$ {atendimento.valor_total} | Pago: R$ {atendimento.valor_pago} "
+                    f"| Restante: R$ {atendimento.valor_restante}"])
 
     def mostra_pagamentos_procedimento(self, atendimento, procedimento, pagamentos,
                                        valor_pago, valor_restante):
         self.mostra_lista(
             f"Pagamentos do procedimento: {procedimento.descricao}",
             [str(p) for p in pagamentos],
-        )
-        print(f"Atendimento: {atendimento}")
-        print(f"Custo: R$ {procedimento.custo} | Pago: R$ {valor_pago} "
-              f"| Restante: R$ {valor_restante}")
+            rodape=[f"Atendimento: {atendimento}",
+                    f"Custo: R$ {procedimento.custo} | Pago: R$ {valor_pago} "
+                    f"| Restante: R$ {valor_restante}"])

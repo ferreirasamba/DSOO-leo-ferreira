@@ -7,6 +7,8 @@ from visao.tela_atendimento import TelaAtendimento
 
 class ControladorAtendimento(AbstractControlador):
     def __init__(self, controlador_sistema):
+        if self.inicializado:
+            return
         super().__init__(controlador_sistema)
         self.__atendimentos = []
         self.__tela = TelaAtendimento()

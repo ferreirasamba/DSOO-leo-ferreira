@@ -7,13 +7,12 @@ class TelaPaciente(AbstractTela):
                                                  "Alterar paciente", "Excluir paciente"])
 
     def le_dados_paciente(self) -> dict:
-        self.mostra_titulo("Novo paciente")
-        return {
-            "nome": self.le_texto("Nome: "),
-            "celular": self.le_texto("Celular: "),
-            "cpf": self.le_texto("CPF: "),
-            "data_nascimento": self.le_data("Data de nascimento (dd/mm/aaaa): "),
-        }
+        return self.le_formulario("Dados do paciente", [
+            ("nome", "Nome", "texto"),
+            ("celular", "Celular", "texto"),
+            ("cpf", "CPF", "texto"),
+            ("data_nascimento", "Data de nascimento (dd/mm/aaaa)", "data"),
+        ])
 
     def mostra_pacientes(self, pacientes: list):
         linhas = []

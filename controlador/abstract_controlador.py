@@ -2,8 +2,19 @@ from abc import ABC, abstractmethod
 from utilidades import ErroDeRegra
 
 class AbstractControlador(ABC):
+    __instancias = {}
+
+    def __new__(cls, *args, **kwargs):
+        if cls not in AbstractControlador.__instancias:
+            AbstractControlador.__instancias[cls] = super().__new__(cls)
+        return AbstractControlador.__instancias[cls]
+
     def __init__(self, controlador_sistema):
         self.__controlador_sistema = controlador_sistema
+
+    @property
+    def inicializado(self):
+        return hasattr(self, "_AbstractControlador__controlador_sistema")
 
     @property
     def controlador_sistema(self):

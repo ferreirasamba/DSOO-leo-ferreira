@@ -6,6 +6,8 @@ from visao.tela_clinica import TelaClinica
 
 class ControladorClinica(AbstractControlador):
     def __init__(self, controlador_sistema):
+        if self.inicializado:
+            return
         super().__init__(controlador_sistema)
         self.__clinicas = []
         self.__tela = TelaClinica()

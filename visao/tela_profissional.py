@@ -7,15 +7,14 @@ class TelaProfissional(AbstractTela):
                                                      "Alterar profissional", "Excluir profissional"])
 
     def le_dados_profissional(self) -> dict:
-        self.mostra_titulo("Novo profissional")
-        return {
-            "nome": self.le_texto("Nome: "),
-            "celular": self.le_texto("Celular: "),
-            "cpf": self.le_texto("CPF: "),
-            "data_nascimento": self.le_data("Data de nascimento (dd/mm/aaaa): "),
-            "especialidade": self.le_texto("Especialidade: "),
-            "registro": self.le_texto("Registro profissional (ex.: CRM-SC 1234): "),
-        }
+        return self.le_formulario("Dados do profissional", [
+            ("nome", "Nome", "texto"),
+            ("celular", "Celular", "texto"),
+            ("cpf", "CPF", "texto"),
+            ("data_nascimento", "Data de nascimento (dd/mm/aaaa)", "data"),
+            ("especialidade", "Especialidade", "texto"),
+            ("registro", "Registro profissional (ex.: CRM-SC 1234)", "texto"),
+        ])
 
     def mostra_profissionais(self, profissionais: list):
         self.mostra_lista("Profissionais cadastrados", [

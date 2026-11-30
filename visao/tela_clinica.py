@@ -7,14 +7,13 @@ class TelaClinica(AbstractTela):
                                                "Alterar clínica", "Excluir clínica"])
 
     def le_dados_clinica(self) -> dict:
-        self.mostra_titulo("Nova clínica")
-        return {
-            "nome": self.le_texto("Nome: "),
-            "cidade": self.le_texto("Cidade: "),
-            "descricao": self.le_texto("Descrição: "),
-            "abertura": self.le_hora("Abertura (HH:MM): "),
-            "fechamento": self.le_hora("Fechamento (HH:MM): "),
-        }
+        return self.le_formulario("Dados da clínica", [
+            ("nome", "Nome", "texto"),
+            ("cidade", "Cidade", "texto"),
+            ("descricao", "Descrição", "texto"),
+            ("abertura", "Abertura (HH:MM)", "hora"),
+            ("fechamento", "Fechamento (HH:MM)", "hora"),
+        ])
 
     def mostra_clinicas(self, clinicas: list):
         self.mostra_lista("Clínicas cadastradas", [

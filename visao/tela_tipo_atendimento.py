@@ -7,7 +7,9 @@ class TelaTipoAtendimento(AbstractTela):
                                                             "Alterar tipo", "Excluir tipo"])
 
     def le_nome_tipo(self) -> str:
-        return self.le_texto("Nome do tipo (ex.: Consulta, Exame, Retorno): ")
+        return self.le_formulario("Tipo de atendimento", [
+            ("nome", "Nome do tipo (ex.: Consulta, Exame, Retorno)", "texto"),
+        ])["nome"]
 
     def mostra_tipos(self, tipos: list):
         self.mostra_lista("Tipos de atendimento", [t.nome for t in tipos])

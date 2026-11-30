@@ -6,6 +6,8 @@ from visao.tela_relatorio import TelaRelatorio
 class ControladorRelatorio(AbstractControlador):
     TOP = 3
     def __init__(self, controlador_sistema):
+        if self.inicializado:
+            return
         super().__init__(controlador_sistema)
         self.__tela = TelaRelatorio()
 

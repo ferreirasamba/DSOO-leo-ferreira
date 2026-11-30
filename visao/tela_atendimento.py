@@ -2,6 +2,17 @@ from visao.abstract_tela import AbstractTela
 
 
 class TelaAtendimento(AbstractTela):
+    CAMPOS_ATENDIMENTO = [
+        ("data", "Data (dd/mm/aaaa)", "data"),
+        ("inicio", "Horário de início (HH:MM)", "hora"),
+        ("fim", "Horário de fim (HH:MM)", "hora"),
+        ("valor", "Valor do atendimento (R$)", "decimal"),
+    ]
+    CAMPOS_PROCEDIMENTO = [
+        ("descricao", "Descrição", "texto"),
+        ("custo", "Custo (R$)", "decimal"),
+    ]
+
     def mostra_menu(self) -> int:
         return self.le_opcao_menu(
             "ATENDIMENTOS",
@@ -13,36 +24,16 @@ class TelaAtendimento(AbstractTela):
         )
 
     def le_dados_agendamento(self) -> dict:
-        self.mostra_titulo("Dados do agendamento")
-        return {
-            "data": self.le_data("Data (dd/mm/aaaa): "),
-            "inicio": self.le_hora("Horário de início (HH:MM): "),
-            "fim": self.le_hora("Horário de fim (HH:MM): "),
-            "valor": self.le_decimal("Valor do atendimento (R$): "),
-        }
+        return self.le_formulario("Dados do agendamento", self.CAMPOS_ATENDIMENTO)
 
     def le_dados_procedimento(self) -> dict:
-        self.mostra_titulo("Novo procedimento")
-        return {
-            "descricao": self.le_texto("Descrição: "),
-            "custo": self.le_decimal("Custo (R$): "),
-        }
+        return self.le_formulario("Novo procedimento", self.CAMPOS_PROCEDIMENTO)
 
     def le_dados_edicao_atendimento(self) -> dict:
-        self.mostra_titulo("Novos dados do atendimento")
-        return {
-            "data": self.le_data("Data (dd/mm/aaaa): "),
-            "inicio": self.le_hora("Horário de início (HH:MM): "),
-            "fim": self.le_hora("Horário de fim (HH:MM): "),
-            "valor": self.le_decimal("Valor do atendimento (R$): "),
-        }
+        return self.le_formulario("Novos dados do atendimento", self.CAMPOS_ATENDIMENTO)
 
     def le_dados_edicao_procedimento(self) -> dict:
-        self.mostra_titulo("Novos dados do procedimento")
-        return {
-            "descricao": self.le_texto("Descrição: "),
-            "custo": self.le_decimal("Custo (R$): "),
-        }
+        return self.le_formulario("Novos dados do procedimento", self.CAMPOS_PROCEDIMENTO)
 
     def seleciona_procedimento(self, atendimento, titulo="Escolha o procedimento"):
         indice = self.escolhe_da_lista(titulo, [str(p) for p in atendimento.procedimentos])
@@ -55,19 +46,22 @@ class TelaAtendimento(AbstractTela):
         self.mostra_lista("Procedimentos realizados", linhas)
 
     def mostra_detalhes(self, atendimento):
-        self.mostra_titulo("Detalhes do atendimento")
-        print(atendimento)
-        print(f"Total: R$ {atendimento.valor_total} | Pago: R$ {atendimento.valor_pago} "
-              f"| Restante: R$ {atendimento.valor_restante}")
-        print("Procedimentos:")
+        linhas = [
+            str(atendimento),
+            f"Total: R$ {atendimento.valor_total} | Pago: R$ {atendimento.valor_pago} "
+            f"| Restante: R$ {atendimento.valor_restante}",
+            "",
+            "Procedimentos:",
+        ]
         if not atendimento.procedimentos:
-            print("  (nenhum)")
+            linhas.append("  (nenhum)")
         for procedimento in atendimento.procedimentos:
             pago = atendimento.valor_pago_procedimento(procedimento)
             restante = atendimento.valor_restante_procedimento(procedimento)
-            print(f"  - {procedimento} | Pago: R$ {pago} | Restante: R$ {restante}")
-        print("Pagamentos:")
+            linhas.append(f"  - {procedimento} | Pago: R$ {pago} | Restante: R$ {restante}")
+        linhas += ["", "Pagamentos:"]
         if not atendimento.pagamentos:
-            print("  (nenhum)")
+            linhas.append("  (nenhum)")
         for pagamento in atendimento.pagamentos:
-            print(f"  - {pagamento}")
+            linhas.append(f"  - {pagamento}")
+        self.mostra_texto("Detalhes do atendimento", "\n".join(linhas))
