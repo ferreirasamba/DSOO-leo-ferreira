@@ -1,4 +1,5 @@
 from controlador.abstract_controlador import AbstractControlador
+from dao.atendimento_dao import AtendimentoDAO
 from modelo.atendimento import Atendimento
 from modelo.procedimento import Procedimento
 from utilidades import ErroDeRegra
@@ -10,12 +11,15 @@ class ControladorAtendimento(AbstractControlador):
         if self.inicializado:
             return
         super().__init__(controlador_sistema)
-        self.__atendimentos = []
+        self.__dao = AtendimentoDAO()
         self.__tela = TelaAtendimento()
 
     @property
     def atendimentos(self):
-        return list(self.__atendimentos)
+        return self.__dao.busca_todos()
+
+    def atualiza(self, atendimento):
+        self.__dao.atualiza(atendimento)
 
     def abre_tela(self):
         self.executa_menu(self.__tela, {
@@ -41,12 +45,12 @@ class ControladorAtendimento(AbstractControlador):
                            d["inicio"], d["fim"], tipo, d["valor"])
         self.__verifica_conflitos(novo.profissional, novo.paciente, novo.data,
                                   novo.hora_inicio, novo.hora_fim)
-        self.__atendimentos.append(novo)
+        self.__dao.adiciona(novo)
         self.__tela.mostra_mensagem("Atendimento agendado!")
 
     def __verifica_conflitos(self, profissional, paciente, data, inicio, fim,
                              ignorar=None):
-        for atendimento in self.__atendimentos:
+        for atendimento in self.atendimentos:
             if atendimento is ignorar:
                 continue
             erro = atendimento.conflita_com(profissional, paciente, data, inicio, fim)
@@ -59,14 +63,15 @@ class ControladorAtendimento(AbstractControlador):
             self.controlador_sistema.controlador_profissional.seleciona())
         d = self.__tela.le_dados_procedimento()
         atendimento.adicionar_procedimento(Procedimento(d["descricao"], d["custo"], responsavel))
+        self.atualiza(atendimento)
         self.__tela.mostra_mensagem("Procedimento registrado!")
 
     def listar(self):
-        self.__tela.mostra_atendimentos(self.__atendimentos)
+        self.__tela.mostra_atendimentos(self.atendimentos)
 
     def listar_procedimentos(self):
         linhas = []
-        for atendimento in self.__atendimentos:
+        for atendimento in self.atendimentos:
             for procedimento in atendimento.procedimentos:
                 pago = atendimento.valor_pago_procedimento(procedimento)
                 restante = atendimento.valor_restante_procedimento(procedimento)
@@ -88,13 +93,14 @@ class ControladorAtendimento(AbstractControlador):
                                   d["fim"], ignorar=atendimento)
         atendimento.atualizar(clinica, paciente, profissional, d["data"],
                               d["inicio"], d["fim"], tipo, d["valor"])
+        self.atualiza(atendimento)
         self.__tela.mostra_mensagem("Atendimento alterado!")
 
     def excluir(self):
         atendimento = self.exige_escolha(self.seleciona())
         if self.__tela.confirma_acao(
                 "Excluir este atendimento e seus procedimentos e pagamentos?"):
-            self.__atendimentos.remove(atendimento)
+            self.__dao.remove(atendimento)
             self.__tela.mostra_mensagem("Atendimento excluído!")
 
     def alterar_procedimento(self):
@@ -108,6 +114,7 @@ class ControladorAtendimento(AbstractControlador):
         procedimento.descricao = d["descricao"]
         procedimento.custo = d["custo"]
         procedimento.responsavel = responsavel
+        self.atualiza(atendimento)
         self.__tela.mostra_mensagem("Procedimento alterado!")
 
     def excluir_procedimento(self):
@@ -115,6 +122,7 @@ class ControladorAtendimento(AbstractControlador):
         procedimento = self.exige_escolha(self.__tela.seleciona_procedimento(atendimento))
         if self.__tela.confirma_acao(f"Excluir o procedimento {procedimento.descricao}?"):
             atendimento.remover_procedimento(procedimento)
+            self.atualiza(atendimento)
             self.__tela.mostra_mensagem("Procedimento excluído!")
 
     def detalhar(self):
@@ -122,6 +130,7 @@ class ControladorAtendimento(AbstractControlador):
         self.__tela.mostra_detalhes(atendimento)
 
     def seleciona(self):
+        atendimentos = self.atendimentos
         indice = self.__tela.escolhe_da_lista(
-            "Escolha o atendimento", [str(a) for a in self.__atendimentos])
-        return None if indice is None else self.__atendimentos[indice]
+            "Escolha o atendimento", [str(a) for a in atendimentos])
+        return None if indice is None else atendimentos[indice]

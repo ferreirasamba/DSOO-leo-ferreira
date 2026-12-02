@@ -54,6 +54,7 @@ class ControladorPagamento(AbstractControlador):
             pagamento = PagamentoCartao(comuns["data"], atendimento, paciente, comuns["valor"],
                                         cartao["numero"], cartao["bandeira"], procedimento)
         atendimento.registrar_pagamento(pagamento)
+        self.controlador_sistema.controlador_atendimento.atualiza(atendimento)
         if procedimento is None:
             restante_destino = atendimento.valor_restante_atendimento
         else:
@@ -94,6 +95,7 @@ class ControladorPagamento(AbstractControlador):
                 pagamento.cpf_pagador = cpf_anterior
             elif isinstance(pagamento, PagamentoCartao):
                 pagamento.numero_cartao, pagamento.bandeira = cartao_anterior
+        self.controlador_sistema.controlador_atendimento.atualiza(atendimento)
         self.__tela.mostra_mensagem("Pagamento alterado!")
 
     def excluir(self):
@@ -102,6 +104,7 @@ class ControladorPagamento(AbstractControlador):
         pagamento = self.exige_escolha(self.__tela.seleciona_pagamento(atendimento))
         if self.__tela.confirma_acao(f"Excluir o pagamento de R$ {pagamento.valor}?"):
             atendimento.remover_pagamento(pagamento)
+            self.controlador_sistema.controlador_atendimento.atualiza(atendimento)
             self.__tela.mostra_mensagem("Pagamento excluído!")
 
     def consultar(self):

@@ -1,5 +1,6 @@
 from datetime import date
 from controlador.abstract_controlador import AbstractControlador
+from dao.paciente_dao import PacienteDAO
 from modelo.paciente import Paciente
 from utilidades import ErroDeRegra
 from visao.tela_paciente import TelaPaciente
@@ -10,12 +11,12 @@ class ControladorPaciente(AbstractControlador):
         if self.inicializado:
             return
         super().__init__(controlador_sistema)
-        self.__pacientes = []
+        self.__dao = PacienteDAO()
         self.__tela = TelaPaciente()
 
     @property
     def pacientes(self):
-        return list(self.__pacientes)
+        return self.__dao.busca_todos()
 
     def abre_tela(self):
         self.executa_menu(self.__tela, {
@@ -26,7 +27,7 @@ class ControladorPaciente(AbstractControlador):
         dados = self.__tela.le_dados_paciente()
         paciente = Paciente(dados["nome"], dados["celular"], dados["cpf"], dados["data_nascimento"])
 
-        if any(p.cpf == paciente.cpf for p in self.__pacientes):
+        if any(p.cpf == paciente.cpf for p in self.pacientes):
             raise ErroDeRegra("Já existe paciente com esse CPF.")
 
         if not paciente.pode_atender_sozinho(date.today()):
@@ -35,24 +36,24 @@ class ControladorPaciente(AbstractControlador):
             if responsavel is not None:
                 paciente.definir_responsavel(responsavel)
 
-        self.__pacientes.append(paciente)
+        self.__dao.adiciona(paciente)
         self.__tela.mostra_mensagem("Paciente cadastrado!")
 
     def __escolhe_responsavel(self):
-        adultos = [p for p in self.__pacientes if p.pode_atender_sozinho(date.today())]
+        adultos = [p for p in self.pacientes if p.pode_atender_sozinho(date.today())]
         indice = self.__tela.escolhe_da_lista(
             "Responsável (0 = sem responsável por enquanto)", [str(p) for p in adultos])
         return None if indice is None else adultos[indice]
 
     def listar(self):
-        self.__tela.mostra_pacientes(self.__pacientes)
+        self.__tela.mostra_pacientes(self.pacientes)
 
     def alterar(self):
         paciente = self.exige_escolha(self.seleciona())
         dados = self.__tela.le_dados_paciente()
         atualizado = Paciente(dados["nome"], dados["celular"], dados["cpf"],
                               dados["data_nascimento"])
-        if any(p is not paciente and p.cpf == atualizado.cpf for p in self.__pacientes):
+        if any(p is not paciente and p.cpf == atualizado.cpf for p in self.pacientes):
             raise ErroDeRegra("Já existe paciente com esse CPF.")
         responsavel = paciente.responsavel
         if not atualizado.pode_atender_sozinho(date.today()):
@@ -72,6 +73,7 @@ class ControladorPaciente(AbstractControlador):
         paciente.cpf = atualizado.cpf
         paciente.data_nascimento = atualizado.data_nascimento
         paciente.responsavel = atualizado.responsavel
+        self.__dao.atualiza(paciente)
         self.__tela.mostra_mensagem("Paciente alterado!")
 
     def excluir(self):
@@ -79,12 +81,13 @@ class ControladorPaciente(AbstractControlador):
         atendimentos = self.controlador_sistema.controlador_atendimento.atendimentos
         if any(a.paciente is paciente for a in atendimentos):
             raise ErroDeRegra("Não é possível excluir um paciente vinculado a atendimentos.")
-        if any(p.responsavel is paciente for p in self.__pacientes):
+        if any(p.responsavel is paciente for p in self.pacientes):
             raise ErroDeRegra("Não é possível excluir uma pessoa responsável por pacientes.")
         if self.__tela.confirma_acao(f"Excluir o paciente {paciente.nome}?"):
-            self.__pacientes.remove(paciente)
+            self.__dao.remove(paciente)
             self.__tela.mostra_mensagem("Paciente excluído!")
 
     def seleciona(self):
-        indice = self.__tela.escolhe_da_lista("Escolha o paciente", [str(p) for p in self.__pacientes])
-        return None if indice is None else self.__pacientes[indice]
+        pacientes = self.pacientes
+        indice = self.__tela.escolhe_da_lista("Escolha o paciente", [str(p) for p in pacientes])
+        return None if indice is None else pacientes[indice]
