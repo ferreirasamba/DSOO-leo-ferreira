@@ -39,8 +39,9 @@ class ControladorPaciente(AbstractControlador):
         self.__dao.adiciona(paciente)
         self.__tela.mostra_mensagem("Paciente cadastrado!")
 
-    def __escolhe_responsavel(self):
-        adultos = [p for p in self.pacientes if p.pode_atender_sozinho(date.today())]
+    def __escolhe_responsavel(self, dependente=None):
+        adultos = [p for p in self.pacientes
+                   if p is not dependente and p.pode_atender_sozinho(date.today())]
         indice = self.__tela.escolhe_da_lista(
             "Responsável (0 = sem responsável por enquanto)", [str(p) for p in adultos])
         return None if indice is None else adultos[indice]
@@ -55,14 +56,22 @@ class ControladorPaciente(AbstractControlador):
                               dados["data_nascimento"])
         if any(p is not paciente and p.cpf == atualizado.cpf for p in self.pacientes):
             raise ErroDeRegra("Já existe paciente com esse CPF.")
+        atendimentos = self.controlador_sistema.controlador_atendimento.atendimentos
+        dependentes = [p for p in self.pacientes if p.responsavel is paciente]
+        menor_hoje = not atualizado.pode_atender_sozinho(date.today())
+        if (menor_hoje and any(not d.pode_atender_sozinho(date.today()) for d in dependentes)) \
+                or any(a.paciente in dependentes
+                       and not a.paciente.pode_atender_sozinho(a.data)
+                       and atualizado.idade_em(a.data) < 18
+                       for a in atendimentos):
+            raise ErroDeRegra("Este paciente é responsável por um menor e precisa ser maior de idade.")
         responsavel = paciente.responsavel
         if not atualizado.pode_atender_sozinho(date.today()):
             if responsavel is None or not responsavel.pode_atender_sozinho(date.today()):
                 self.__tela.mostra_mensagem("Paciente menor de 18 anos: informe o responsável.")
-                responsavel = self.__escolhe_responsavel()
+                responsavel = self.__escolhe_responsavel(paciente)
             if responsavel is not None:
                 atualizado.definir_responsavel(responsavel)
-        atendimentos = self.controlador_sistema.controlador_atendimento.atendimentos
         if any(a.paciente is paciente and not atualizado.pode_atender_sozinho(a.data)
                and (atualizado.responsavel is None
                     or atualizado.responsavel.idade_em(a.data) < 18)

@@ -95,6 +95,7 @@ class ControladorPagamento(AbstractControlador):
                 pagamento.cpf_pagador = cpf_anterior
             elif isinstance(pagamento, PagamentoCartao):
                 pagamento.numero_cartao, pagamento.bandeira = cartao_anterior
+            raise
         self.controlador_sistema.controlador_atendimento.atualiza(atendimento)
         self.__tela.mostra_mensagem("Pagamento alterado!")
 

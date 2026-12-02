@@ -67,7 +67,7 @@ class AbstractTela(ABC):
         layout = [[sg.Text(titulo, font=FONTE_TITULO, justification="center", expand_x=True)]]
         layout += [[sg.Button(opcao, key=i, size=(largura, 1))]
                    for i, opcao in enumerate(opcoes, 1)]
-        layout.append([sg.HorizontalSeparator()])
+        layout.append([sg.HorizontalSeparator(key="-SEP-")])
         layout.append([sg.Button(rotulo_zero, key=0, size=(largura, 1),
                                  button_color=("white", "firebrick3"))])
         janela = sg.Window(titulo, layout, element_justification="center", modal=True)
